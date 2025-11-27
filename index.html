@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Colorea el corazón para Estefanía 💗</title>
+
+<style>
+  :root{
+    --bg:#0d0f10;
+    --card:#111417;
+    --text:#f2f5f7;
+    --pink:#ff4d6d;
+    --white:#ffffff;
+    --black:#000000;
+    --empty:#222;
+  }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:Inter, Arial;
+    color:var(--text);
+    padding:18px;
+    display:flex;
+    justify-content:center;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:520px;
+    background:var(--card);
+    border-radius:16px;
+    padding:22px;
+    text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,.55);
+  }
+
+  h1{ margin:0 0 10px; }
+
+  .palette{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+
+  .color-btn{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    background:#1a1d20;
+    border:1px solid #333;
+    color:var(--text);
+    font-size:14px;
+  }
+
+  .swatch{
+    width:22px;height:22px;
+    border-radius:4px;
+  }
+  #pink{background:var(--pink);}
+  #white{background:var(--white);}
+  #black{background:var(--black);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(13,28px);
+    gap:4px;
+    justify-content:center;
+    margin:0 auto 18px;
+  }
+
+  .cell{
+    width:28px;
+    height:28px;
+    border-radius:4px;
+    background:var(--empty);
+    cursor:pointer;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .cell span{
+    font-size:12px;
+    color:#aaa;
+    pointer-events:none;
+  }
+
+  .empty{
+    background:transparent;
+    cursor:default;
+  }
+
+  .msg{
+    display:none;
+    padding:14px;
+    background:#ffffff08;
+    border-radius:10px;
+    margin-top:16px;
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>💗 Colorea el corazón Estefanía 💗</h1>
+  <p>Elige el número (color) y toca los cuadritos correctos.</p>
+
+  <div class="palette">
+    <div class="color-btn" data-color="#ff4d6d"><div id="pink" class="swatch"></div>#1 Rosa</div>
+    <div class="color-btn" data-color="#ffffff"><div id="white" class="swatch"></div>#2 Blanco</div>
+    <div class="color-btn" data-color="#000000"><div id="black" class="swatch"></div>#3 Negro</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="msg" id="msg">
+    💌 <br><br>
+    <strong>Gracias por colorear este corazón… así como tú coloreaste mis días.</strong>
+  </div>
+</div>
+
+<script>
+let selected = "#ff4d6d";
+const grid = document.getElementById("grid");
+
+// Mapa: 0 vacío, 1 rosa, 2 blanco, 3 negro
+const pattern = [
+  [0,0,3,3,3,0,0,0,3,3,3,0,0],
+  [0,3,1,1,1,3,3,3,1,1,1,3,0],
+  [3,1,1,1,1,1,1,1,1,1,1,1,3],
+  [3,1,1,1,1,2,1,1,2,1,1,1,3],
+  [3,1,1,1,1,1,1,1,1,1,1,1,3],
+  [0,3,1,1,1,1,1,1,1,1,1,3,0],
+  [0,0,3,1,1,1,1,1,1,1,3,0,0],
+  [0,0,0,3,1,1,1,1,1,3,0,0,0],
+  [0,0,0,0,3,1,1,1,3,0,0,0,0],
+  [0,0,0,0,0,3,1,3,0,0,0,0,0]
+];
+
+const colors = {
+  1: "#ff4d6d",
+  2: "#ffffff",
+  3: "#000000"
+};
+
+let totalToFill = 0;
+
+document.querySelectorAll(".color-btn").forEach(btn=>{
+  btn.onclick=()=> selected = btn.dataset.color;
+});
+
+function buildGrid(){
+  totalToFill = 0;
+
+  pattern.forEach(row=>{
+    row.forEach(value=>{
+      const cell = document.createElement("div");
+
+      if(value===0){
+        cell.className="cell empty";
+      } else {
+        cell.className="cell";
+        totalToFill++;
+
+        const number = document.createElement("span");
+        number.textContent = value;
+        cell.appendChild(number);
+
+        cell.dataset.expected = colors[value];
+
+        cell.onclick = ()=>{
+          cell.style.background = selected;
+
+          if(selected === cell.dataset.expected){
+            cell.dataset.correct = "1";
+            number.style.display="none";
+          } else {
+            cell.dataset.correct = "0";
+            number.style.display="block";
+          }
+
+          checkFinished();
+        };
+      }
+
+      grid.appendChild(cell);
+    });
+  });
+}
+
+function checkFinished(){
+  const cells = [...document.querySelectorAll(".cell")].filter(c=>!c.classList.contains("empty"));
+  const correct = cells.filter(c=>c.dataset.correct==="1").length;
+
+  if(correct === totalToFill){
+    document.getElementById("msg").style.display = "block";
+  }
+}
+
+buildGrid();
+</script>
+
+</body>
+</html>
+
